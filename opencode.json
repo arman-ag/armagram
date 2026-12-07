@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "nine-router/oc/flint-40b-free",
+  "providers": {
+    "nine-router": {
+      "name": "9Router",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://localhost:20128/v1",
+        "apiKey": "sk-24fc4dae2b6987af-bsrrqm-48c93a56"
+      },
+      "models": {
+        "oc/flint-40b-free": {
+          "name": "Flint 40b Free"
+        }
+      }
+    }
+  }
+}
