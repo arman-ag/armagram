@@ -1,0 +1,13 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '3001';
+process.env.HOST = '127.0.0.1';
+process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/armagaram?schema=public';
+process.env.JWT_ACCESS_SECRET = 'test-access-secret-that-is-at-least-32-chars-long';
+process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-that-is-at-least-32-chars-long';
+process.env.ENCRYPTION_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+process.env.GEMINI_MODEL = 'gemini-2.0-flash';
+process.env.LOG_LEVEL = 'error';
+process.env.CORS_ORIGIN = 'http://localhost:3000';
+process.env.RATE_LIMIT_GLOBAL = '300';
+process.env.RATE_LIMIT_AUTH = '20';
+process.env.RATE_LIMIT_AI = '10';

@@ -1,0 +1,40 @@
+services:
+  api:
+    build: .
+    container_name: armagaram-api
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/armagaram?schema=public
+      JWT_ACCESS_SECRET: change-me-access-secret-at-least-32-chars
+      JWT_REFRESH_SECRET: change-me-refresh-secret-at-least-32-chars
+      ENCRYPTION_KEY: 0000000000000000000000000000000000000000000000000000000000000000
+      CORS_ORIGIN: http://localhost:3000
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "npx prisma migrate deploy && node dist/server.js"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: armagaram-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: armagaram
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d armagaram"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

@@ -1,0 +1,22 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const validate_request_1 = require("../../middleware/validate-request");
+const authenticate_1 = require("../../middleware/authenticate");
+const authorize_1 = require("../../middleware/authorize");
+const asyncHandler_1 = require("../../common/utils/asyncHandler");
+const admin_controller_1 = require("./admin.controller");
+const admin_validation_1 = require("./admin.validation");
+const router = (0, express_1.Router)();
+router.get('/providers', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.listProvidersHandler));
+router.post('/providers', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, validate_request_1.validate)(admin_validation_1.createProviderSchema, 'body'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.createProviderHandler));
+router.patch('/providers/:id', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, validate_request_1.validate)(admin_validation_1.updateProviderSchema, 'body'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.updateProviderHandler));
+router.post('/providers/:id/test', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.testProviderHandler));
+router.get('/models', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.listModelsHandler));
+router.post('/models', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, validate_request_1.validate)(admin_validation_1.createModelSchema, 'body'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.createModelHandler));
+router.patch('/models/:id', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, validate_request_1.validate)(admin_validation_1.updateModelSchema, 'body'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.updateModelHandler));
+router.get('/users', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.listUsersHandler));
+router.get('/usage', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.listUsageHandler));
+router.patch('/users/:id/limits', authenticate_1.authenticate, (0, authorize_1.authorize)('ADMIN'), (0, validate_request_1.validate)(admin_validation_1.updateUserLimitsSchema, 'body'), (0, asyncHandler_1.asyncHandler)(admin_controller_1.updateUserLimitsHandler));
+exports.default = router;
+//# sourceMappingURL=admin.routes.js.map

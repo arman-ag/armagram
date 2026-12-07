@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum ProviderType {
+  OPENAI
+  GEMINI
+  OPENAI_COMPATIBLE
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique
+  name         String?
+  passwordHash String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now()) @db.Timestamp(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamp(3)
+  conversations AIConversation[]
+  refreshTokens RefreshToken[]
+  usage AIUsage[]
+  limits AIUserLimit?
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, tokenHash])
+}
+
+model AIConversation {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String?
+  createdAt  DateTime @default(now()) @db.Timestamp(3)
+  updatedAt DateTime @updatedAt @db.Timestamp(3)
+  deletedAt DateTime?
+  messages   AIMessage[]
+
+  @@index([userId, deletedAt, updatedAt])
+}
+
+model AIMessage {
+  id              String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role            MessageRole @default(USER)
+  content         String
+  modelId         String?
+  providerId      String?     @db.Uuid
+  provider        AIProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  tokens          Int?
+  cost            Float        @default(0)
+  index          Int          @default(0)
+  createdAt       DateTime     @default(now()) @db.Timestamp(3)
+
+  @@index([conversationId, index])
+}
+
+model AIProvider {
+  id         String        @id @default(uuid()) @db.Uuid
+  name       String
+  type       ProviderType @default(OPENAI)
+  baseUrl   String?
+  apiKeyEnc String
+  enabled   Boolean       @default(true)
+  models    AIModel[]
+  messages  AIMessage[]
+  usages    AIUsage[]
+  createdAt DateTime      @default(now()) @db.Timestamp(3)
+  updatedAt DateTime      @updatedAt @db.Timestamp(3)
+}
+
+model AIModel {
+  id               String        @id @default(uuid()) @db.Uuid
+  providerId       String        @db.Uuid
+  provider         AIProvider   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  modelId          String
+  displayName     String
+  description     String?
+  contextWindow   Int?
+  maxOutputTokens Int?
+  inputPricePer1M Float         @default(0)
+  outputPricePer1M Float        @default(0)
+  enabled          Boolean       @default(true)
+  visibility       Visibility    @default(PUBLIC)
+  streaming        Boolean       @default(true)
+  capabilities     String[]      @default(["chat"])
+  createdAt        DateTime      @default(now()) @db.Timestamp(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamp(3)
+
+  @@index([providerId, enabled])
+}
+
+model AIUsage {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId  String?  @db.Uuid
+  providerId      String?  @db.Uuid
+  provider        AIProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  modelId         String?
+  promptTokens   Int      @default(0)
+  completionTokens Int   @default(0)
+  totalTokens    Int      @default(0)
+  cost            Float    @default(0)
+  createdAt       DateTime @default(now()) @db.Timestamp(3)
+
+  @@index([userId, createdAt])
+}
+
+model AIUserLimit {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @db.Uuid
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dailyTokenLimit   Int      @default(50000)
+  monthlyTokenLimit Int      @default(1500000)
+  maxMessageLength  Int      @default(4000)
+  maxHistorySize    Int      @default(20)
+  maxOutputTokens   Int      @default(4096)
+  concurrentRequests Int     @default(3)
+  updatedAt         DateTime @updatedAt @db.Timestamp(3)
+}
+
+model AdminAuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  adminId  String
+  action   String
+  entity   String?
+  entityId String?
+  details  Json?
+  ip       String?
+  createdAt DateTime @default(now()) @db.Timestamp(3)
+}
