@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { errors } from '../../common/errors';
-import { encryptSecret } from '../../common/utils/crypto';
+import { encryptSecret, decryptSecret } from '../../common/utils/crypto';
 import { AiProviderType } from '../ai/providers';
 import { defaultProviderRegistry } from '../ai/providers';
 
@@ -78,7 +78,7 @@ export const testProviderConnection = async (providerId: string) => {
   const adapter = defaultProviderRegistry.resolve({
     providerId,
     type: provider.type as AiProviderType,
-    apiKey: provider.apiKeyEnc,
+    apiKey: decryptSecret(provider.apiKeyEnc),
     baseUrl: provider.baseUrl ?? undefined,
     modelId: model?.modelId ?? 'default-model'
   });

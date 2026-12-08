@@ -1,18 +1,48 @@
 import { sendService } from 'services';
 
+const CONVERSATION_KEY_PREFIX = 'armagaram_conversation:';
+
+const getConversationIdForPhone = async (phone: string, message: string): Promise<string | undefined> => {
+  const existing = localStorage.getItem(`${CONVERSATION_KEY_PREFIX}${phone}`);
+  if (existing) {
+    return existing;
+  }
+  const created = await sendService.createConversation(message.slice(0, 60));
+  const conversationId = created?.id;
+  if (conversationId) {
+    localStorage.setItem(`${CONVERSATION_KEY_PREFIX}${phone}`, conversationId);
+  }
+  return conversationId;
+};
+
+const getModelId = async (): Promise<string | undefined> => {
+  const models = await sendService.getAvailableModels();
+  const first = (models ?? [])[0];
+  return first?.id;
+};
+
 const userMessage = (userMessage, phone, id) => {
   return async (dispatch) => {
     dispatch(sendMessage(userMessage, phone, false));
+    const controller = new AbortController();
+    let assistantContent = '';
     try {
-      const {
-        data: { message }
-      } = await sendService.getMessage(userMessage, id);
-      dispatch(sendMessage(message, phone, true));
+      const conversationId = await getConversationIdForPhone(phone, userMessage);
+      const modelId = await getModelId();
+      const result = await sendService.sendChatStream(
+        { conversationId, message: userMessage, modelId },
+        controller.signal,
+        (delta: string) => {
+          assistantContent += delta;
+        }
+      );
+      dispatch(sendMessage(assistantContent || result?.content || '', phone, true));
     } catch (err) {
-      if (err?.response?.status === 400) {
-        dispatch(sendMessage('Hey you must be polite with me 😑', phone, true));
+      const errorMessage = err?.response?.data?.error?.message ?? err?.message ?? 'Network error';
+      if (controller?.signal?.aborted) {
+        dispatch(sendMessage(assistantContent, phone, true));
       } else {
-        dispatch(sendMessageFail(err.message + ' ⛔ use vpn', 'networkError'));
+        dispatch(sendMessageFail(errorMessage, 'networkError'));
       }
     }
   };
