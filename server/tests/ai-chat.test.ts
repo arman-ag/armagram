@@ -13,7 +13,7 @@ vi.mock('../src/config/prisma', () => ({
     aIMessage: { create: vi.fn(), count: vi.fn(), findMany: vi.fn() },
     aIConversation: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), count: vi.fn(), update: vi.fn() },
     aIModel: { findUnique: vi.fn(), findFirst: vi.fn(), findMany: vi.fn() },
-    aIProvider: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
+    aIProvider: { findUnique: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
     aIUsage: { aggregate: vi.fn(), create: vi.fn(), groupBy: vi.fn() },
     adminAuditLog: { create: vi.fn() }
   }
@@ -55,32 +55,21 @@ describe('AI chat module', () => {
     } as never);
   });
 
-  it('rejects a chat request when no model is available', async () => {
+  it('rejects a chat request when no AI provider is configured', async () => {
     vi.mocked(prisma.aIUserLimit.findUnique).mockResolvedValue(limits as never);
-    vi.mocked(prisma.aIModel.findFirst).mockResolvedValue(null as never);
+    vi.mocked(prisma.aIProvider.findFirst).mockResolvedValue(null as never);
 
     const response = await request(app)
       .post('/api/v1/ai/chat')
       .set('Authorization', `Bearer ${authToken('user-1')}`)
       .send({ message: 'Hello there' });
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe('PROVIDER_UNAVAILABLE');
   });
 
   it('rejects chat messages that exceed the user message limit', async () => {
     vi.mocked(prisma.aIUserLimit.findUnique).mockResolvedValue({ ...limits, maxMessageLength: 10 } as never);
-    vi.mocked(prisma.aIModel.findFirst).mockResolvedValue({
-      id: 'model-1',
-      providerId: 'provider-1',
-      modelId: 'gpt-4o',
-      displayName: 'GPT-4o',
-      enabled: true,
-      visibility: 'PUBLIC',
-      provider: { id: 'provider-1', name: 'OpenAI', type: 'OPENAI', enabled: true },
-      inputPricePer1M: 5,
-      outputPricePer1M: 15
-    } as never);
 
     const response = await request(app)
       .post('/api/v1/ai/chat')
@@ -92,6 +81,13 @@ describe('AI chat module', () => {
 
   it('rejects chat when the daily quota is exceeded', async () => {
     vi.mocked(prisma.aIUserLimit.findUnique).mockResolvedValue(limits as never);
+    vi.mocked(prisma.aIProvider.findFirst).mockResolvedValue({
+      id: 'provider-1',
+      name: 'OpenAI',
+      type: 'OPENAI',
+      enabled: true,
+      apiKeyEnc: 'encrypted-key'
+    } as never);
     vi.mocked(prisma.aIModel.findFirst).mockResolvedValue({
       id: 'model-1',
       providerId: 'provider-1',

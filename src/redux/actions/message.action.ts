@@ -15,12 +15,6 @@ const getConversationIdForPhone = async (phone: string, message: string): Promis
   return conversationId;
 };
 
-const getModelId = async (): Promise<string | undefined> => {
-  const models = await sendService.getAvailableModels();
-  const first = (models ?? [])[0];
-  return first?.id;
-};
-
 const userMessage = (userMessage, phone, id) => {
   return async (dispatch) => {
     dispatch(sendMessage(userMessage, phone, false));
@@ -28,9 +22,8 @@ const userMessage = (userMessage, phone, id) => {
     let assistantContent = '';
     try {
       const conversationId = await getConversationIdForPhone(phone, userMessage);
-      const modelId = await getModelId();
       const result = await sendService.sendChatStream(
-        { conversationId, message: userMessage, modelId },
+        { conversationId, message: userMessage },
         controller.signal,
         (delta: string) => {
           assistantContent += delta;

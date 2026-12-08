@@ -31,7 +31,6 @@ const clearAccessToken = () => localStorage.removeItem('armagaram_access_token')
 export interface SendChatPayload {
   conversationId?: string;
   message: string;
-  modelId?: string;
 }
 
 export interface SendChatResult {
@@ -44,10 +43,6 @@ export const sendService = {
   getAccessToken,
   setAccessToken,
   clearAccessToken,
-  getAvailableModels: async (): Promise<any[]> => {
-    const response = await api.get<{ models?: any[] }>('/ai/models');
-    return response.data?.models ?? [];
-  },
   createConversation: async (title?: string): Promise<{ id: string }> => {
     const response = await api.post<{ id: string }>('/conversations', { title });
     return response.data;
@@ -80,7 +75,6 @@ export const sendService = {
       body: JSON.stringify({ ...payload, stream: true }),
       signal
     });
-
     if (!response.ok) {
       let errorMessage = `Request failed with status ${response.status}`;
       try {

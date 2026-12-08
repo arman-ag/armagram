@@ -32,6 +32,13 @@ Required variables:
 
 Optional provider defaults: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
 
+AI model selection is backend-controlled (no user-facing model selector):
+
+- `AI_PROVIDER` - default provider type used for AI chat: `OPENAI`, `GEMINI`, or `OPENAI_COMPATIBLE` (default `OPENAI_COMPATIBLE`)
+- `AI_MODEL` - default model ID used for AI chat (default `gpt-4o`)
+
+The chat endpoint always uses the configured provider/model and ignores any client-supplied model override. Missing provider/model produce a `503 PROVIDER_UNAVAILABLE` error instead of silent fallback.
+
 ### 2. Install dependencies
 
 ```bash
@@ -78,8 +85,7 @@ Base prefix: `/api/v1`
 | POST | /api/v1/auth/refresh | - | Refresh tokens |
 | POST | /api/v1/auth/logout | user | Logout |
 | GET | /api/v1/auth/me | user | Current user |
-| GET | /api/v1/ai/models | user | List enabled public models |
-| POST | /api/v1/ai/chat | user | AI chat (SSE when `stream: true`) |
+| POST | /api/v1/ai/chat | user | AI chat (SSE when `stream: true`, uses backend-configured model) |
 | GET | /api/v1/conversations | user | List conversations (paginated) |
 | POST | /api/v1/conversations | user | Create conversation |
 | GET | /api/v1/conversations/:id | user | Get conversation |

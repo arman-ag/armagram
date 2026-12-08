@@ -21,7 +21,9 @@ const envSchema = z.object({
   LOG_LEVEL: z.string().default('info'),
   RATE_LIMIT_GLOBAL: z.coerce.number().int().positive().default(300),
   RATE_LIMIT_AUTH: z.coerce.number().int().positive().default(20),
-  RATE_LIMIT_AI: z.coerce.number().int().positive().default(10)
+  RATE_LIMIT_AI: z.coerce.number().int().positive().default(10),
+  AI_PROVIDER: z.enum(['OPENAI', 'GEMINI', 'OPENAI_COMPATIBLE']).default('OPENAI_COMPATIBLE'),
+  AI_MODEL: z.string().default('gpt-4o')
 });
 
 export const env = envSchema.parse(process.env);

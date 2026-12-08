@@ -1,8 +1,7 @@
 import { prisma } from '../../config/prisma';
-import { DEFAULT_MAX_HISTORY_SIZE, DEFAULT_MAX_OUTPUT_TOKENS, DEFAULT_DAILY_TOKEN_LIMIT, DEFAULT_MONTHLY_TOKEN_LIMIT, DEFAULT_MAX_MESSAGE_LENGTH, DEFAULT_CONCURRENT_REQUESTS } from '../../config';
-import { errors } from '../../common/errors';
+import { env, DEFAULT_MAX_HISTORY_SIZE, DEFAULT_MAX_OUTPUT_TOKENS, DEFAULT_DAILY_TOKEN_LIMIT, DEFAULT_MONTHLY_TOKEN_LIMIT, DEFAULT_MAX_MESSAGE_LENGTH, DEFAULT_CONCURRENT_REQUESTS } from '../../config';
+import { errors, ApiError, ErrorCode } from '../../common/errors';
 import { decryptSecret } from '../../common/utils/crypto';
-import { AuthUser, Role } from '../../common/types';
 import { AiProviderType, AIStreamEvent, ProviderMessage, ProviderPricing, TokenUsage } from './providers';
 import { defaultProviderRegistry } from './registry';
 import { persistAssistantMessage, persistUserMessage } from '../messages/messages.service';
@@ -51,11 +50,7 @@ const getUserLimits = async (userId: string) => {
   });
 };
 
-const resolveChatModel = async (
-  userId: string,
-  userRole: Role,
-  modelId?: string
-): Promise<{
+const resolveDefaultChatModel = async (): Promise<{
   providerId: string;
   providerType: AiProviderType;
   providerApiKey: string;
@@ -64,28 +59,23 @@ const resolveChatModel = async (
   modelId: string;
   pricing: ProviderPricing;
 }> => {
-  const modelRecord = modelId
-    ? await prisma.aIModel.findUnique({ where: { id: modelId }, include: { provider: true } })
-    : await prisma.aIModel.findFirst({
-        where: { enabled: true, visibility: 'PUBLIC', provider: { enabled: true } },
-        orderBy: { createdAt: 'asc' },
-        take: 1,
-        include: { provider: true }
-      });
+  const provider = await prisma.aIProvider.findFirst({
+    where: { type: env.AI_PROVIDER, enabled: true },
+    orderBy: { createdAt: 'asc' }
+  });
+
+  if (!provider) {
+    throw new ApiError(503, ErrorCode.PROVIDER_UNAVAILABLE, `No AI provider is configured for provider type "${env.AI_PROVIDER}"`);
+  }
+
+  const providerApiKey = decryptSecret(provider.apiKeyEnc);
+
+  const modelRecord = await prisma.aIModel.findFirst({
+    where: { providerId: provider.id, modelId: env.AI_MODEL }
+  });
 
   if (!modelRecord) {
-    throw errors.badRequest('Requested model is not available');
-  }
-
-  const provider = modelRecord.provider;
-  if (!provider || !provider.enabled) {
-    throw errors.badRequest('Requested model provider is not available');
-  }
-
-  const isAdmin = userRole === 'ADMIN';
-  const allowed = modelRecord.visibility === 'PUBLIC' || isAdmin;
-  if (!allowed) {
-    throw errors.forbidden('Model is not accessible for the current user');
+    throw new ApiError(503, ErrorCode.PROVIDER_UNAVAILABLE, `Configured AI model "${env.AI_MODEL}" is not available`);
   }
 
   const pricing = {
@@ -93,15 +83,13 @@ const resolveChatModel = async (
     outputPer1M: Number(modelRecord.outputPricePer1M ?? 0)
   };
 
-  const providerApiKey = decryptSecret(provider.apiKeyEnc);
-
   return {
     providerId: provider.id,
     providerType: provider.type as AiProviderType,
     providerApiKey,
     providerBaseUrl: provider.baseUrl ?? undefined,
     providerTimeoutMs: undefined,
-    modelId: modelRecord.modelId,
+    modelId: env.AI_MODEL,
     pricing
   };
 };
@@ -153,15 +141,13 @@ export const prepareChat = async (input: {
   userId: string;
   conversationId?: string;
   message: string;
-  modelId?: string;
-  userRole: Role;
 }): Promise<PreparedChatContext> => {
   const limits = await getUserLimits(input.userId);
   if (input.message.length > limits.maxMessageLength) {
     throw errors.badRequest('Message exceeds maximum allowed length');
   }
 
-  const resolved = await resolveChatModel(input.userId, input.userRole, input.modelId);
+  const resolved = await resolveDefaultChatModel();
   await checkQuota(input.userId, { dailyTokenLimit: limits.dailyTokenLimit, monthlyTokenLimit: limits.monthlyTokenLimit });
 
   acquireProviderRequest(input.userId, limits.concurrentRequests);
