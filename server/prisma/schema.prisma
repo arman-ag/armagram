@@ -61,11 +61,13 @@ model AIConversation {
   userId     String   @db.Uuid
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title      String?
+  clientKey  String?
   createdAt  DateTime @default(now()) @db.Timestamp(3)
   updatedAt DateTime @updatedAt @db.Timestamp(3)
   deletedAt DateTime?
   messages   AIMessage[]
 
+  @@index([userId, clientKey])
   @@index([userId, deletedAt, updatedAt])
 }
 

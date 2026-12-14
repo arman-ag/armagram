@@ -18,10 +18,21 @@ import adminRoutes from './modules/admin/admin.routes';
 export const createApp = (): Express => {
   const app = express();
 
+  const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
+  const isLocalDevOrigin = (origin: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean),
+      origin: (origin, callback) => {
+        const isAllowed =
+          !origin ||
+          allowedOrigins.includes(origin) ||
+          // In development the React dev server can fall back to another port
+          // (for example 3000 -> 3002 when the default port is busy).
+          (env.NODE_ENV !== 'production' && isLocalDevOrigin(origin));
+        return callback(null, isAllowed);
+      },
       credentials: true
     })
   );

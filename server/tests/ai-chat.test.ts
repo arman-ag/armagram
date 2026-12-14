@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app';
 import { env } from '../src/config';
 import { prisma } from '../src/config/prisma';
+import { prepareChat } from '../src/modules/ai/chat.service';
 
 vi.mock('../src/config/prisma', () => ({
   prisma: {
@@ -108,5 +109,92 @@ describe('AI chat module', () => {
 
     expect(response.status).toBe(429);
     expect(response.body.error.code).toBe('QUOTA_EXCEEDED');
+  });
+
+  it('creates a conversation for a client key and reuses it on later messages', async () => {
+    vi.mocked(prisma.aIUserLimit.findUnique).mockResolvedValue({ ...limits, concurrentRequests: 10 } as never);
+    vi.mocked(prisma.aIUsage.aggregate).mockResolvedValue({ _sum: {} } as never);
+    vi.mocked(prisma.aIProvider.findFirst).mockResolvedValue({
+      id: 'provider-1',
+      name: '9Router',
+      type: 'OPENAI_COMPATIBLE',
+      enabled: true,
+      baseUrl: 'http://localhost:20128/v1',
+      apiKeyEnc: 'encrypted-key'
+    } as never);
+    vi.mocked(prisma.aIModel.findFirst).mockResolvedValue({
+      id: 'model-1',
+      providerId: 'provider-1',
+      modelId: 'oc/deepseek-v4.1-flash-free',
+      displayName: 'DeepSeek',
+      enabled: true,
+      inputPricePer1M: 0,
+      outputPricePer1M: 0
+    } as never);
+    vi.mocked(prisma.aIConversation.findFirst).mockResolvedValue(null as never);
+    vi.mocked(prisma.aIConversation.create).mockResolvedValue({ id: 'conv-1' } as never);
+    vi.mocked(prisma.aIMessage.count).mockResolvedValue(0 as never);
+    vi.mocked(prisma.aIMessage.create).mockResolvedValue({ id: 'msg-1' } as never);
+    vi.mocked(prisma.aIMessage.findMany).mockResolvedValue([] as never);
+
+    const ctx = await prepareChat({ userId: 'user-1', clientKey: '+989120000001', message: 'Hello' });
+
+    expect(ctx.conversationId).toBe('conv-1');
+    expect(prisma.aIConversation.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ userId: 'user-1', clientKey: '+989120000001' })
+    });
+
+    vi.mocked(prisma.aIConversation.findFirst).mockResolvedValue({
+      id: 'conv-1',
+      userId: 'user-1',
+      clientKey: '+989120000001',
+      deletedAt: null
+    } as never);
+
+    const reused = await prepareChat({ userId: 'user-1', clientKey: '+989120000001', message: 'Again' });
+
+    expect(reused.conversationId).toBe('conv-1');
+    expect(prisma.aIConversation.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('prepends the selected character persona as a system message', async () => {
+    vi.mocked(prisma.aIUserLimit.findUnique).mockResolvedValue({ ...limits, concurrentRequests: 10 } as never);
+    vi.mocked(prisma.aIUsage.aggregate).mockResolvedValue({ _sum: {} } as never);
+    vi.mocked(prisma.aIProvider.findFirst).mockResolvedValue({
+      id: 'provider-1',
+      name: '9Router',
+      type: 'OPENAI_COMPATIBLE',
+      enabled: true,
+      baseUrl: 'http://localhost:20128/v1',
+      apiKeyEnc: 'encrypted-key'
+    } as never);
+    vi.mocked(prisma.aIModel.findFirst).mockResolvedValue({
+      id: 'model-1',
+      providerId: 'provider-1',
+      modelId: 'oc/deepseek-v4.1-flash-free',
+      displayName: 'DeepSeek',
+      enabled: true,
+      inputPricePer1M: 0,
+      outputPricePer1M: 0
+    } as never);
+    vi.mocked(prisma.aIConversation.findFirst).mockResolvedValue(null as never);
+    vi.mocked(prisma.aIConversation.create).mockResolvedValue({ id: 'conv-1' } as never);
+    vi.mocked(prisma.aIMessage.count).mockResolvedValue(0 as never);
+    vi.mocked(prisma.aIMessage.create).mockResolvedValue({ id: 'msg-1' } as never);
+    vi.mocked(prisma.aIMessage.findMany).mockResolvedValue([] as never);
+
+    const ctx = await prepareChat({
+      userId: 'user-1',
+      clientKey: '+5432789512',
+      message: 'سلام، تو کی هستی؟',
+      character: { name: 'Shakira', username: '87_shakira', bio: 'singer & dancer.in relationship 💃' }
+    });
+
+    expect(ctx.messages[0].role).toBe('system');
+    expect(ctx.messages[0].content).toContain('Shakira');
+    expect(ctx.messages[0].content).toContain('@87_shakira');
+    expect(ctx.messages[0].content).toContain('singer & dancer');
+    expect(ctx.messages[0].content).toContain('Never complain about an incomplete prompt');
+    expect(ctx.messages[ctx.messages.length - 1]).toEqual({ role: 'user', content: 'سلام، تو کی هستی؟' });
   });
 });

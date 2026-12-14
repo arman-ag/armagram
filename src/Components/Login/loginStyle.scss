@@ -1,0 +1,69 @@
+@import './../../sassStyles/variables';
+@import './../../sassStyles/typography';
+@import './../../sassStyles/global';
+
+.login-page {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #c2eaba;
+  background-image: linear-gradient(319deg, #c2eaba 0%, #c5f4e0 37%, #efc2cf 100%);
+}
+
+.login-card {
+  width: 22rem;
+  max-width: 90vw;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  background-color: $white-1;
+  border-radius: 5px;
+  box-shadow: 0 5px 20px 0 rgba(0, 0, 0, 0.04);
+}
+
+.login-title {
+  margin: 0 0 1.5rem 0;
+  font-size: $large-font;
+  font-weight: 500;
+  text-align: center;
+  color: #2c3e50;
+}
+
+.login-input {
+  height: 2.6rem;
+  margin-bottom: 1rem;
+  padding: 0 0.8rem;
+  font-size: $medium-font;
+  color: #2c3e50;
+  background-color: $white-1;
+  border: 0.12rem $gray-2 solid;
+  border-radius: 5px;
+  outline: none;
+
+  &:focus {
+    border-color: $blue-1;
+  }
+}
+
+.login-button {
+  height: 2.6rem;
+  font-size: $medium-font;
+  color: white;
+  background-color: $blue-1;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.login-switch {
+  @extend %btn;
+  margin-top: 1rem;
+  font-size: $small-font;
+  color: $blue-1;
+}

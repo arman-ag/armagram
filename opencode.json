@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "nine-router/oc/flint-40b-free",
+  "model": "nine-router/oc/deepseek-v4.1-flash-free",
   "providers": {
     "nine-router": {
       "name": "9Router",
@@ -10,8 +10,8 @@
         "apiKey": "sk-24fc4dae2b6987af-bsrrqm-48c93a56"
       },
       "models": {
-        "oc/flint-40b-free": {
-          "name": "Flint 40b Free"
+        "oc/deepseek-v4.1-flash-free": {
+          "name": "deepseek"
         }
       }
     }

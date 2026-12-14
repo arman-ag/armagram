@@ -17,8 +17,10 @@ export const chatHandler = asyncHandler(async (req, res) => {
   if (!user) {
     throw errors.unauthorized();
   }
-  const { conversationId, message, stream } = (req.validated ?? {}) as {
+  const { conversationId, clientKey, character, message, stream } = (req.validated ?? {}) as {
     conversationId?: string;
+    clientKey?: string;
+    character?: { name: string; username?: string; bio?: string };
     message: string;
     stream?: boolean;
   };
@@ -26,6 +28,8 @@ export const chatHandler = asyncHandler(async (req, res) => {
   const ctx = await prepareChat({
     userId: user.id,
     conversationId,
+    clientKey,
+    character,
     message
   });
 

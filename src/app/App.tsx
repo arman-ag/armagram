@@ -9,16 +9,20 @@ import 'sweetalert2/src/sweetalert2.scss';
 import ChatSection from '../Components/ChatSection';
 import Contacts from '../Components/Contacts';
 import Header from '../Components/Header';
+import Login from '../Components/Login';
 import Menu from '../Components/Menu';
 import Modal from '../Components/Modal';
 import ProfileMenu from '../Components/ProfileMenu';
+import { sendService } from '../services';
 import './app.scss';
 const App: React.FC = () => {
   const messageContainer = useRef(null);
   const status = useSelector((state: any) => state.modal.status);
   const err = useSelector((state: any) => state.message);
   const messages = useSelector((state: any) => state.message);
+  const historyLoaded = useSelector((state: any) => state.message.historyLoaded);
   const [visible, setVisible] = useState(false);
+  const [authenticated, setAuthenticated] = useState(sendService.isAuthenticated());
 
   const toggleVisible = () => {
     const scrolled = messageContainer.current.scrollTop;
@@ -62,6 +66,14 @@ const App: React.FC = () => {
     }
     messageContainer.current.addEventListener('scroll', toggleVisible);
   });
+  useEffect(() => {
+    const handleUnauthorized = () => setAuthenticated(false);
+    window.addEventListener('armagaram:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('armagaram:unauthorized', handleUnauthorized);
+  }, []);
+  if (!authenticated) {
+    return <Login onAuthenticated={() => setAuthenticated(true)} />;
+  }
   return (
     <div className="container" ref={messageContainer}>
       <Header />
@@ -74,16 +86,16 @@ const App: React.FC = () => {
           <IoIosArrowDown size="25" />
         </button>
       </ChatSection>
-      {status?.open &&
-        (status?.element === 'profileMenu' ? (
-          <Modal>
-            <ProfileMenu />
-          </Modal>
-        ) : (
-          <Modal>
-            <Contacts />
-          </Modal>
-        ))}
+      {status?.open && status?.element === 'profileMenu' && (
+        <Modal>
+          <ProfileMenu />
+        </Modal>
+      )}
+      {status?.open && status?.element !== 'profileMenu' && historyLoaded && (
+        <Modal>
+          <Contacts />
+        </Modal>
+      )}
     </div>
   );
 };

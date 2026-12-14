@@ -31,6 +31,14 @@ const toGeminiConfig = (request: CompletionRequest): GenerateContentConfig => {
   if (request.temperature !== undefined) {
     config.temperature = request.temperature;
   }
+  const systemInstruction = request.messages
+    .filter((message) => message.role === 'system')
+    .map((message) => message.content.trim())
+    .filter(Boolean)
+    .join('\n\n');
+  if (systemInstruction) {
+    config.systemInstruction = systemInstruction;
+  }
   return config;
 };
 

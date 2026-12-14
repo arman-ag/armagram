@@ -13,6 +13,9 @@ const ChatSection = ({ children }) => {
   const profile = useSelector((state: any) => state.singleProfile.profile);
   const { phone, id } = profile;
   const chatContainer = useRef(null);
+  useEffect(() => {
+    dispatch(messageAction.loadHistory());
+  }, [dispatch]);
   //prepare text to send
   const send = (e: React.ChangeEvent) => {
     e.preventDefault();
@@ -35,7 +38,8 @@ const ChatSection = ({ children }) => {
   });
 
   const choseType = (item, index) => {
-    if (index % 2 == 0) {
+    const isUserMessage = item.role ? item.role === 'USER' : index % 2 === 0;
+    if (isUserMessage) {
       return <MessageSend time={item.time} text={item.message} key={index} />;
     } else {
       return <MessageReceive time={item.time} text={item.message} key={index} />;

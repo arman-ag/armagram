@@ -39,6 +39,36 @@ AI model selection is backend-controlled (no user-facing model selector):
 
 The chat endpoint always uses the configured provider/model and ignores any client-supplied model override. Missing provider/model produce a `503 PROVIDER_UNAVAILABLE` error instead of silent fallback.
 
+### Routing chat through 9Router
+
+If you run a local [9Router](https://localhost:20128) instance (it exposes an OpenAI-compatible API), seed the matching provider/model once:
+
+```powershell
+# from server/
+$env:NINE_ROUTER_API_KEY="sk-..."
+npx tsx scripts/seed-9router.ts
+```
+
+Optional: `NINE_ROUTER_BASE_URL` (default `http://localhost:20128/v1`).
+
+Then set these in `.env` and restart the server:
+
+```env
+AI_PROVIDER=OPENAI_COMPATIBLE
+AI_MODEL=oc/deepseek-v4.1-flash-free
+```
+
+The script upserts an `OPENAI_COMPATIBLE` provider named `9Router` with the encrypted API key, and a model row whose `modelId` equals `AI_MODEL`. Any model ID returned by `GET http://localhost:20128/v1/models` can be used — change `AI_MODEL`, re-run the seed script, and restart. Provider API keys never leave the backend.
+
+### Chat history persistence
+
+Every user message and assistant reply is stored in PostgreSQL (`AIConversation` / `AIMessage`), so history survives logout/login and is available on other devices.
+
+- The chat endpoint accepts an optional `clientKey` (the frontend sends the contact's phone number). The backend reuses the conversation for that `userId` + `clientKey`, or creates one on first use.
+- `GET /api/v1/conversations/history` returns all persisted conversations with their messages, grouped by `clientKey`; pass `?clientKey=...` to fetch a single conversation.
+- The frontend hydrates chat state from this endpoint after authentication and no longer depends on `localStorage` as the source of truth (`localStorage` is used only as a cache and is cleared on login/logout).
+- After login the contacts that have persisted chats are restored in the sidebar, the most recent conversation is selected automatically, and the "select some one to chat" modal is skipped when history exists.
+
 ### 2. Install dependencies
 
 ```bash
@@ -85,8 +115,9 @@ Base prefix: `/api/v1`
 | POST | /api/v1/auth/refresh | - | Refresh tokens |
 | POST | /api/v1/auth/logout | user | Logout |
 | GET | /api/v1/auth/me | user | Current user |
-| POST | /api/v1/ai/chat | user | AI chat (SSE when `stream: true`, uses backend-configured model) |
+| POST | /api/v1/ai/chat | user | AI chat (SSE when `stream: true`, uses backend-configured model, `clientKey` binds history) |
 | GET | /api/v1/conversations | user | List conversations (paginated) |
+| GET | /api/v1/conversations/history | user | Persisted chat history grouped by `clientKey` |
 | POST | /api/v1/conversations | user | Create conversation |
 | GET | /api/v1/conversations/:id | user | Get conversation |
 | PATCH | /api/v1/conversations/:id | user | Update conversation |

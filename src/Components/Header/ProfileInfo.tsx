@@ -5,13 +5,18 @@ const ProfileInfo = () => {
   const profile = useSelector((state: any) => state.singleProfile.profile);
   const messages = useSelector((state: any) => state.message);
   const dispatch = useDispatch();
+  const conversation = messages?.[profile.phone]?.message;
+  const lastMessage = conversation && conversation.length > 0 ? conversation[conversation.length - 1] : undefined;
+  const isTyping = lastMessage?.role
+    ? lastMessage.role === 'USER'
+    : Boolean(conversation?.length && conversation.length % 2 === 1);
 
   return (
     <div className="header-profile" onClick={() => dispatch(modalAction.open('profileMenu'))}>
       <img src={profile.profileImage} alt="profile " className="profile" />
       <div className="info">
         <h3>{profile?.name}</h3>
-        {messages?.[profile.phone]?.message.length % 2 === 1 ? (
+        {isTyping ? (
           <div className="typing-box">
             <div className="typing">
               <span></span>

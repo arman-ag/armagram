@@ -1,8 +1,28 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler';
 import { errors } from '../../common/errors';
-import { listConversations, createConversation, getConversation, updateConversation, deleteConversation } from './conversations.service';
+import { listConversations, listConversationHistories, linkConversationClientKeys, createConversation, getConversation, updateConversation, deleteConversation } from './conversations.service';
 import { listMessagesForUser } from '../messages/messages.service';
+
+export const listConversationHistoriesHandler = asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (!user) {
+    throw errors.unauthorized();
+  }
+  const { clientKey } = (req.validated ?? {}) as { clientKey?: string };
+  const histories = await listConversationHistories(user.id, clientKey);
+  return res.status(200).json({ histories });
+});
+
+export const linkConversationHistoriesHandler = asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (!user) {
+    throw errors.unauthorized();
+  }
+  const { links } = (req.validated ?? {}) as { links: { clientKey: string; conversationId: string }[] };
+  const linked = await linkConversationClientKeys(user.id, links);
+  return res.status(200).json({ linked });
+});
 
 export const listConversationsHandler = asyncHandler(async (req, res) => {
   const user = req.user;

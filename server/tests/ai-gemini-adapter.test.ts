@@ -41,8 +41,7 @@ describe('Gemini adapter', () => {
     expect(result.usage).toEqual({ promptTokens: 7, completionTokens: 4, totalTokens: 11 });
   });
 
-  it('streams text deltas from the Gemini stream', async () => {
-    const fakeStream = async function* () {
+  it('streams text deltas from the Gemini stream', async () => {    const fakeStream = async function* () {
       yield {
         candidates: [{ content: { role: 'model', parts: [{ text: 'Hel' }] }, finishReason: null }],
         usageMetadata: { promptTokenCount: 3, candidatesTokenCount: 2, totalTokenCount: 5 }
@@ -64,5 +63,26 @@ describe('Gemini adapter', () => {
     expect(events[1]).toMatchObject({ type: 'content_delta', delta: 'Hel' });
     expect(events[2]).toMatchObject({ type: 'content_delta', delta: 'lo' });
     expect(events[3]).toMatchObject({ type: 'message_complete' });
+  });
+
+  it('passes system messages to Gemini as the system instruction', async () => {
+    generateContentMock.mockResolvedValue({ text: 'ok', candidates: [] });
+
+    const adapter = new GeminiAdapter(config);
+    await adapter.complete({
+      providerId: 'provider-1',
+      modelId: 'gemini-2.0-flash',
+      messages: [
+        { role: 'system', content: 'You are Shakira.' },
+        { role: 'user', content: 'hi' }
+      ]
+    });
+
+    const request = generateContentMock.mock.calls[0][0] as {
+      contents: unknown;
+      config: { systemInstruction?: string };
+    };
+    expect(request.config.systemInstruction).toBe('You are Shakira.');
+    expect(request.contents).toEqual([{ role: 'user', parts: [{ text: 'hi' }] }]);
   });
 });

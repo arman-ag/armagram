@@ -82,3 +82,75 @@ export const deleteConversation = async (userId: string, id: string) => {
   return updated;
 };
 
+export interface ConversationHistory {
+  conversationId: string;
+  clientKey: string;
+  messages: { id: string; role: string; content: string; createdAt: Date }[];
+}
+
+/**
+ * One-time migration helper: attaches a client-side conversation key (e.g. a
+ * contact phone number) to an existing conversation that was created before
+ * client keys existed. Ownership is enforced in the update filter, so a user
+ * can only claim their own conversations.
+ */
+export const linkConversationClientKeys = async (
+  userId: string,
+  links: { clientKey: string; conversationId: string }[]
+): Promise<number> => {
+  let linked = 0;
+  for (const link of links) {
+    const result = await prisma.aIConversation.updateMany({
+      where: { id: link.conversationId, userId, deletedAt: null, clientKey: null },
+      data: { clientKey: link.clientKey }
+    });
+    linked += result.count;
+  }
+  return linked;
+};
+
+/**
+ * Returns persisted chat history grouped by the client-side conversation key
+ * (for this app: the contact's phone number). This lets the frontend rebuild
+ * the chat after a logout/login or on a different device.
+ */
+export const listConversationHistories = async (userId: string, clientKey?: string): Promise<ConversationHistory[]> => {
+  const conversations = await prisma.aIConversation.findMany({
+    where: {
+      userId,
+      deletedAt: null,
+      ...(clientKey ? { clientKey } : { clientKey: { not: null } })
+    },
+    orderBy: { updatedAt: 'desc' }
+  });
+
+  if (conversations.length === 0) {
+    return [];
+  }
+
+  const messages = await prisma.aIMessage.findMany({
+    where: { conversationId: { in: conversations.map((conversation) => conversation.id) } },
+    orderBy: [{ conversationId: 'asc' }, { index: 'asc' }]
+  });
+
+  const grouped = new Map<string, ConversationHistory['messages']>();
+  for (const message of messages) {
+    const bucket = grouped.get(message.conversationId) ?? [];
+    bucket.push({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      createdAt: message.createdAt
+    });
+    grouped.set(message.conversationId, bucket);
+  }
+
+  return conversations
+    .filter((conversation): conversation is typeof conversation & { clientKey: string } => Boolean(conversation.clientKey))
+    .map((conversation) => ({
+      conversationId: conversation.id,
+      clientKey: conversation.clientKey,
+      messages: grouped.get(conversation.id) ?? []
+    }));
+};
+
