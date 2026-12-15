@@ -29,9 +29,9 @@ const Menu = () => {
     <div style={responsive()} className="menu">
       <div style={{ position: 'sticky', top: 0 }}>
         <div className="menu-header">
-          <img src="/images/Armagram.png" />
+          <img src="/images/Armagram.png" alt="Armagram" />
           <div className="search-box">
-            <button>
+            <button aria-label="Search contacts">
               <AiOutlineSearch color="#A8ABAD" size="25px" />
             </button>
           </div>
@@ -45,6 +45,7 @@ const Menu = () => {
       <div className="menu-add-contact">
         <button
           className="menu-add-contact-button"
+          aria-label="Add contact"
           onClick={() => dispatch(modalAction.open('contact'))}>
           <BiPlus size="2.1rem" color="white" />
         </button>

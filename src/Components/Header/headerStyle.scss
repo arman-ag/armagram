@@ -1,13 +1,15 @@
 @import '../../sassStyles/variables';
 @import './../../sassStyles/global';
 $dot-width: 0.3rem;
-$dot-color: rgb(0, 66, 0);
+$dot-color: $blue-1;
 $speed: 1.5s;
 .header {
-  background-color: $white-1;
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
   z-index: 2;
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.03);
   &-back-button {
     @extend%btn;
   }
@@ -17,8 +19,22 @@ $speed: 1.5s;
   height: 41px;
   border-radius: 100%;
   margin: 0 15px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95), 0 3px 10px rgba(16, 24, 40, 0.14);
   &-status {
     color: $blue-1 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    &::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #2fb344;
+      box-shadow: 0 0 0 3px rgba(47, 179, 68, 0.14);
+    }
   }
 }
 .header-profile {
@@ -26,6 +42,15 @@ $speed: 1.5s;
   display: flex;
   align-items: center;
   height: 56px;
+  padding-right: 0.5rem;
+  border-radius: 12px;
+  transition: background-color 0.18s ease;
+  animation: profile-in 0.25s $ease-out both;
+
+  &:hover {
+    background-color: rgba(51, 144, 236, 0.06);
+  }
+
   .info {
     display: flex;
     align-items: flex-start;
@@ -33,6 +58,7 @@ $speed: 1.5s;
     justify-content: center;
     h3 {
       margin: 0;
+      font-weight: 600;
     }
   }
   span {
@@ -41,7 +67,7 @@ $speed: 1.5s;
 }
 .typing-box {
   display: flex;
-  color: rgb(0, 66, 0);
+  color: $dot-color;
   margin-top: 0.1rem;
 }
 
@@ -83,5 +109,16 @@ $speed: 1.5s;
   }
   100% {
     opacity: 0.1;
+  }
+}
+
+@keyframes profile-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

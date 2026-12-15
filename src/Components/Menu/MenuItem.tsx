@@ -8,6 +8,8 @@ const MenuItem = ({ profileData }: menuItemProps) => {
   const dispatch = useDispatch();
   const { phone } = profileData;
   const messages = useSelector((state: any) => state.message);
+  const activeProfile = useSelector((state: any) => state.singleProfile.profile);
+  const isActive = activeProfile?.phone === phone;
 
   const lastMessage = (messages) => {
     const messageList = messages[phone]?.message;
@@ -21,7 +23,7 @@ const MenuItem = ({ profileData }: menuItemProps) => {
     dispatch(menuPositionAction.position(false));
   };
   return (
-    <div className="menu-item" onClick={receiveMessage}>
+    <div className={`menu-item${isActive ? ' menu-item-active' : ''}`} onClick={receiveMessage}>
       <img src={profileData.profileImage} alt="profile " className="profile" />
       <div className="profile-info">
         <div className="profile-info-identity">

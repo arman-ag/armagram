@@ -8,4 +8,22 @@
   cursor: pointer;
   outline: inherit;
   border-radius: 100%;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease,
+    box-shadow 0.18s ease, opacity 0.18s ease;
+
+  &:focus-visible {
+    outline: 2px solid rgba(51, 144, 236, 0.55);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+%app-background {
+  background-color: #eef6f2;
+  background-image: radial-gradient(circle at 12% 18%, rgba(194, 234, 186, 0.55), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(239, 194, 207, 0.5), transparent 46%),
+    linear-gradient(135deg, #f6fbf8 0%, #eef7f4 55%, #fbf3f6 100%);
 }

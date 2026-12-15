@@ -3,57 +3,72 @@
 @import './../../sassStyles/global';
 
 .login-page {
+  @extend %app-background;
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #c2eaba;
-  background-image: linear-gradient(319deg, #c2eaba 0%, #c5f4e0 37%, #efc2cf 100%);
 }
 
 .login-card {
   width: 22rem;
   max-width: 90vw;
-  padding: 2rem;
+  padding: 2.25rem;
   display: flex;
   flex-direction: column;
-  background-color: $white-1;
-  border-radius: 5px;
-  box-shadow: 0 5px 20px 0 rgba(0, 0, 0, 0.04);
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.16), 0 2px 8px rgba(16, 24, 40, 0.06);
+  animation: login-card-in 0.4s $ease-out both;
 }
 
 .login-title {
   margin: 0 0 1.5rem 0;
   font-size: $large-font;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   text-align: center;
   color: #2c3e50;
 }
 
 .login-input {
-  height: 2.6rem;
+  height: 2.75rem;
   margin-bottom: 1rem;
-  padding: 0 0.8rem;
+  padding: 0 0.9rem;
   font-size: $medium-font;
   color: #2c3e50;
   background-color: $white-1;
-  border: 0.12rem $gray-2 solid;
-  border-radius: 5px;
+  border: 1px solid $gray-2;
+  border-radius: 10px;
   outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 
   &:focus {
     border-color: $blue-1;
+    box-shadow: 0 0 0 3px rgba(51, 144, 236, 0.15);
   }
 }
 
 .login-button {
-  height: 2.6rem;
+  height: 2.75rem;
   font-size: $medium-font;
+  font-weight: 500;
   color: white;
-  background-color: $blue-1;
+  background-image: linear-gradient(135deg, #4aa3ff 0%, $blue-1 55%, $blue-2 100%);
   border: none;
-  border-radius: 5px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: transform 0.16s $ease-out, box-shadow 0.18s ease, opacity 0.18s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(51, 144, 236, 0.32);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 
   &:disabled {
     opacity: 0.6;
@@ -66,4 +81,20 @@
   margin-top: 1rem;
   font-size: $small-font;
   color: $blue-1;
+  transition: color 0.18s ease;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

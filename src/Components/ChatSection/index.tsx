@@ -49,7 +49,7 @@ const ChatSection = ({ children }) => {
     <>
       {Object.keys(profile).length > 0 && (
         <div className="chat-section">
-          <div className="chat-section-message" ref={chatContainer}>
+          <div className="chat-section-message" ref={chatContainer} key={phone}>
             {messages?.[phone]?.message?.map((item, index) => choseType(item, index))}
             {show && children}
           </div>

@@ -1,5 +1,9 @@
+@import './../../sassStyles/variables';
+@import './../../sassStyles/global';
+
 .darkBG {
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: rgba(15, 23, 42, 0.3);
+  backdrop-filter: blur(2px);
   width: 100vw;
   height: 100vh;
   z-index: 4;
@@ -7,6 +11,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   position: absolute;
+  animation: modal-fade-in 0.2s ease both;
 }
 
 .centered {
@@ -15,13 +20,15 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 10;
+  animation: modal-pop-in 0.24s $ease-out both;
 }
 
 .modal {
   background: white;
-  color: white;
-  border-radius: 5px;
-  box-shadow: 0 5px 20px 0 rgba(0, 0, 0, 0.04);
+  color: #2c3e50;
+  border-radius: 16px;
+  box-shadow: $shadow-float;
+  overflow: hidden;
 }
 
 .modalContent {
@@ -33,4 +40,24 @@
   display: flex;
   justify-content: space-around;
   align-items: center;
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }

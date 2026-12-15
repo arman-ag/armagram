@@ -12,7 +12,7 @@ const ProfileInfo = () => {
     : Boolean(conversation?.length && conversation.length % 2 === 1);
 
   return (
-    <div className="header-profile" onClick={() => dispatch(modalAction.open('profileMenu'))}>
+    <div className="header-profile" key={profile.phone} onClick={() => dispatch(modalAction.open('profileMenu'))}>
       <img src={profile.profileImage} alt="profile " className="profile" />
       <div className="info">
         <h3>{profile?.name}</h3>

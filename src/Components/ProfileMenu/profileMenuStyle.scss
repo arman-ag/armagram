@@ -4,16 +4,17 @@
 
 .ProfileMenu {
   width: 22rem;
-  border-radius: 5px;
+  border-radius: 16px;
   overflow: auto;
   min-height: 32.5rem;
+  background-color: $white-1;
 }
 .profile-header {
   overflow: hidden;
-  box-shadow: 5px 5px 15px 5px rgba(114, 114, 114, 0.78);
-  border-radius: 1px;
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.06);
   width: 100%;
-  background-color: white;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
   position: sticky;
   top: 0;
   z-index: 5;
@@ -31,23 +32,47 @@
   }
   button {
     @extend%btn;
-    margin-right: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    margin-right: 1rem;
+    border-radius: 50%;
+    transition: background-color 0.18s ease;
+
+    &:hover {
+      background-color: rgba(51, 144, 236, 0.1);
+    }
   }
   &-title {
     font-size: $large-font;
     font-weight: 500;
+    letter-spacing: -0.01em;
   }
 }
 .ProfileContact {
   &-main {
     display: flex;
     align-items: center;
-    margin: 20px;
+    margin: 16px 20px;
+    animation: profile-row-in 0.28s $ease-out both;
+
+    svg {
+      flex-shrink: 0;
+      box-sizing: border-box;
+      width: 44px;
+      height: 44px;
+      padding: 8px;
+      border-radius: 50%;
+      color: $blue-1;
+      background-color: rgba(51, 144, 236, 0.08);
+    }
   }
   &-box {
     display: flex;
     flex-direction: column;
-    margin-left: 0.7rem;
+    margin-left: 0.9rem;
     align-items: flex-start;
   }
   &-text {
@@ -59,28 +84,63 @@
     font-size: $small-font;
   }
 }
+.ProfileContact-main:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.ProfileContact-main:nth-child(3) {
+  animation-delay: 0.08s;
+}
 .profileImage {
+  position: relative;
+
   img {
+    display: block;
     width: 100%;
     height: 15rem;
+    object-fit: cover;
   }
-  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(180deg, transparent 55%, rgba(10, 18, 30, 0.5) 100%);
+    pointer-events: none;
+  }
+
   &-caption {
     position: absolute;
     bottom: 5%;
     left: 5%;
+    z-index: 1;
     color: $white-1;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     &-name {
       font-size: $large-font;
       font-weight: bold;
     }
   }
 }
+
+@keyframes profile-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 500px) {
-  profileImage {
+  .ProfileMenu {
+    width: calc(100vw - 2rem);
+  }
+  .profileImage {
     img {
       height: auto;
     }

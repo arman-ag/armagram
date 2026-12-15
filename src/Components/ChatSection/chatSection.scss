@@ -5,15 +5,25 @@
   position: relative;
   background-color: $white-1;
   width: 100%;
-  height: 51px;
+  height: 52px;
   display: flex;
   justify-content: space-around;
-  border-radius: 12px;
+  border-radius: 14px;
   align-items: center;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: box-shadow 0.18s ease;
+
+  &:focus-within {
+    box-shadow: 0 0 0 3px rgba(51, 144, 236, 0.14), 0 8px 20px rgba(16, 24, 40, 0.08);
+  }
+
   input {
     caret-color: $blue-1;
     width: 60%;
     border: none;
+    background: transparent;
+    font-size: 15px;
+
     &:focus {
       outline: none;
     }
@@ -24,6 +34,30 @@
   }
   > button {
     @extend%btn;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    transition: background-color 0.18s ease, transform 0.12s ease;
+
+    &:hover {
+      background-color: rgba(51, 144, 236, 0.1);
+    }
+
+    &:active {
+      transform: scale(0.92);
+    }
+
+    svg {
+      transition: transform 0.18s $ease-out;
+    }
+
+    &:hover svg {
+      transform: scale(1.08);
+    }
   }
 }
 .emoji-picker {
@@ -36,16 +70,18 @@
   width: min(21rem, calc(100vw - 2.5rem));
   max-height: min(20rem, 50vh);
   background-color: $white-1;
-  border-radius: 1rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border-radius: 16px;
+  box-shadow: $shadow-float;
   overflow: hidden;
+  transform-origin: bottom left;
+  animation: emoji-picker-in 0.2s $ease-out both;
 
   &-tabs {
     display: flex;
     flex-shrink: 0;
     gap: 0.1rem;
     padding: 0.35rem 0.5rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid rgba(16, 24, 40, 0.06);
     overflow-x: auto;
     scrollbar-width: none;
 
@@ -61,10 +97,12 @@
       line-height: 1;
       border-radius: 0.5rem;
       opacity: 0.55;
+      transition: background-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
 
       &:hover {
-        background-color: rgba(0, 0, 0, 0.05);
+        background-color: rgba(51, 144, 236, 0.1);
         opacity: 1;
+        transform: scale(1.08);
       }
 
       &.active {
@@ -87,9 +125,11 @@
       font-size: 1.35rem;
       line-height: 1;
       border-radius: 0.5rem;
+      transition: background-color 0.14s ease, transform 0.14s $ease-out;
 
       &:hover {
-        background-color: rgba(0, 0, 0, 0.06);
+        background-color: rgba(51, 144, 236, 0.1);
+        transform: scale(1.18);
       }
     }
   }
@@ -97,11 +137,15 @@
 .message {
   word-wrap: break-word;
   background-color: $white-1;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 0.65rem 0.8rem 0.45rem;
+  border-radius: 14px;
+  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.05), 0 4px 12px rgba(16, 24, 40, 0.04);
   position: relative;
   max-width: 20rem;
-  margin: 0.75rem 0;
+  margin: 0.35rem 0;
+  font-size: 15px;
+  line-height: 1.45;
+  animation: message-in 0.26s $ease-out both;
 
   &-send {
     align-self: flex-end;
@@ -137,6 +181,8 @@
     width: 100%;
     display: flex;
     flex-direction: column;
+    padding-top: 0.25rem;
+    animation: chat-enter 0.28s $ease-out both;
   }
 }
 .send-box {
@@ -145,6 +191,7 @@
   margin: 0.75rem 0;
   display: flex;
   width: 100%;
+  padding-bottom: env(safe-area-inset-bottom, 0);
   &-input {
     flex-grow: 2;
     display: flex;
@@ -153,26 +200,51 @@
     flex-direction: column;
     background-color: $white-1;
     border-radius: 1rem;
+    box-shadow: 0 2px 10px rgba(16, 24, 40, 0.05);
+    transition: box-shadow 0.18s ease;
   }
   &-button {
     padding-left: 0.3rem;
-    box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(153, 148, 148, 0.19);
+    box-shadow: 0 10px 24px rgba(51, 144, 236, 0.3);
     display: flex;
     justify-content: center;
     justify-items: baseline;
     align-content: center;
     align-items: center;
     margin-left: 0.6rem;
-    background-color: $white-1;
+    background-image: linear-gradient(135deg, #4aa3ff 0%, $blue-1 60%, $blue-2 100%);
     border-radius: 50px;
     min-width: 2.85rem;
     height: 3.25rem;
+    transition: transform 0.18s $ease-out, box-shadow 0.18s ease;
+
+    &:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(51, 144, 236, 0.4);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
     button {
       @extend%btn;
       padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
       &:hover {
         background-color: rgba(255, 255, 255, 0);
+      }
+
+      &:active {
+        transform: none;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: default;
       }
     }
   }
@@ -208,21 +280,60 @@
 .reply-box-text-message {
   height: 100%;
   display: flex;
-  align-items: end;
+  align-items: flex-end;
   margin-right: 10px;
 }
 
 .time-section {
-  color: $gray-3;
-  font-size: xx-small;
-  font-weight: bold;
-  margin: 0.5rem 0 0 0.25rem;
+  color: rgba(44, 62, 80, 0.55);
+  font-size: 10px;
+  font-weight: 500;
+  margin: 0.35rem 0 0 0.25rem;
+  text-align: right;
 }
 .reply-receive {
   margin-left: 10px;
 }
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes emoji-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (max-width: 500px) {
   .message {
-    max-width: 10rem;
+    max-width: 82%;
+  }
+
+  .emoji-picker {
+    width: calc(100vw - 2rem);
   }
 }

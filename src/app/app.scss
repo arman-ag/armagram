@@ -9,12 +9,12 @@
 }
 .chat-section {
   grid-area: chat;
+  padding: 0 0.75rem;
 }
 .container {
+  @extend %app-background;
   height: 100%;
   overflow: auto;
-  background-color: #c2eaba;
-  background-image: linear-gradient(319deg, #c2eaba 0%, #c5f4e0 37%, #efc2cf 100%);
   display: grid;
   grid-template:
     'menu header header header ' 55px
@@ -23,9 +23,9 @@
     1.25fr 0.75fr 3fr 1fr;
 }
 .scroll-button {
-  box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(153, 148, 148, 0.19);
+  box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.16), 0 6px 20px 0 rgba(153, 148, 148, 0.15);
   display: flex;
-  justify-content: end;
+  justify-content: flex-end;
   align-items: center;
 
   background-color: $white-1;
@@ -37,11 +37,34 @@
   position: fixed;
   bottom: 18%;
   right: 17.5%;
+  animation: scroll-button-in 0.2s $ease-out both;
+  transition: transform 0.18s $ease-out, box-shadow 0.18s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(16, 24, 40, 0.16);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
   button {
     @extend%btn;
     &:hover {
       background-color: rgba(255, 255, 255, 0);
     }
+  }
+}
+
+@keyframes scroll-button-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -52,12 +75,10 @@
 
   .chat-section {
     height: 100vh;
+    padding: 0 1rem;
   }
   .container {
     display: flex;
     flex-direction: column;
-  }
-  .chat-section {
-    padding: 0 1rem;
   }
 }

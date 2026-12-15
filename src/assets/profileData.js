@@ -8,11 +8,11 @@ export const profileData = [
     id: 45977698
   },
   {
-    name: 'Joe Biden',
+    name: 'Donald Trump',
     phone: '+2132789512',
-    bio: 'the president of USA 🇺🇲 🦅 ',
-    user: 'joe_biden',
-    profileImage: '/images/biden.png',
+    bio: '45th & 47th President of the USA 🇺🇸 Make America Great Again 🦅',
+    user: 'real_donaldtrump',
+    profileImage: '/images/trump.jpg',
     id: 45977797
   },
   {

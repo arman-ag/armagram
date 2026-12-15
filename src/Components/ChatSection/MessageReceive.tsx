@@ -8,7 +8,7 @@ const MessageReceive = ({ text, time }: messageText) => {
   return (
     <div className="message message-receive">
       {text}
-      <div style={{ display: 'flex', justifyContent: 'end' }} className="time-section">
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }} className="time-section">
         {formatTime(time)}
       </div>
       <div className="angle" />
