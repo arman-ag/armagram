@@ -2,6 +2,7 @@
 @import './../../sassStyles/typography';
 @import './../../sassStyles/global';
 .input-style {
+  position: relative;
   background-color: $white-1;
   width: 100%;
   height: 51px;
@@ -21,8 +22,76 @@
       font-size: $medium-font;
     }
   }
-  button {
+  > button {
     @extend%btn;
+  }
+}
+.emoji-picker {
+  position: absolute;
+  bottom: 60px;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(21rem, calc(100vw - 2.5rem));
+  max-height: min(20rem, 50vh);
+  background-color: $white-1;
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+
+  &-tabs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.1rem;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    button {
+      @extend%btn;
+      flex-shrink: 0;
+      padding: 0.25rem 0.35rem;
+      font-size: 1.1rem;
+      line-height: 1;
+      border-radius: 0.5rem;
+      opacity: 0.55;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+        opacity: 1;
+      }
+
+      &.active {
+        background-color: rgba(51, 144, 236, 0.12);
+        opacity: 1;
+      }
+    }
+  }
+
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.1rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+
+    button {
+      @extend%btn;
+      padding: 0.3rem 0;
+      font-size: 1.35rem;
+      line-height: 1;
+      border-radius: 0.5rem;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.06);
+      }
+    }
   }
 }
 .message {
